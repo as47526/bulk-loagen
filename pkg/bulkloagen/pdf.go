@@ -16,13 +16,11 @@ const (
 	templContact = "Please contact the {{.OurNameShort}} NOC after the work has been done with information about the used port. Should you have any questions or concern regarding this LOA please contact {{.OurNameShort}} NOC."
 )
 
+// TemplateData is the content of one LOA.
 type TemplateData struct {
 	Site          string
 	DemarcPanel   string
 	DemarcPort    string
-	Device        string
-	RearPorts     map[int32]string
-	RearPortID    int
 	OurName       string
 	OurNameShort  string
 	OurStreet     string
@@ -34,15 +32,19 @@ type TemplateData struct {
 	PartnerStreet string
 	PartnerCity   string
 	ExpiryDays    int
-
-	ExampleDeviceURL string
-	Version          string
 }
 
-func Generate(data TemplateData) (*bytes.Buffer, error) {
+var loaTexts = func() *template.Template {
 	t := template.Must(template.New("main").Parse(templMain))
 	template.Must(t.New("expiry").Parse(templExpiry))
 	template.Must(t.New("contact").Parse(templContact))
+	return t
+}()
+
+// Generate renders the LOA as PDF. maroto translates the text to cp1252 for the built-in fonts, so
+// German and most Western European characters print correctly.
+func Generate(data TemplateData) (*bytes.Buffer, error) {
+	t := loaTexts
 
 	outMain := bytes.NewBuffer(make([]byte, 0))
 	if err := t.ExecuteTemplate(outMain, "main", data); err != nil {

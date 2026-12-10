@@ -1,0 +1,23 @@
+{{ define "head" -}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ .Title }} · Bulk Loagen</title>
+  <link rel="stylesheet" href="{{ .BasePath }}/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <a href="{{ .BasePath }}/"><img src="{{ .BasePath }}/static/logo.png" alt="Bulk Loagen" width="96" height="96"></a>
+    <h1>{{ .Title }}</h1>
+  </header>
+{{- end }}
+
+{{ define "foot" -}}
+</main>
+<footer>bulk-loagen {{ .Version }}{{ with .NetBoxURL }} · <a href="{{ . }}/">NetBox</a>{{ end }}</footer>
+</body>
+</html>
+{{ end }}

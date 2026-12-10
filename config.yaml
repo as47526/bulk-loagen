@@ -1,6 +1,9 @@
 # netbox-host:
-# netbox-scheme:
-# netbox-token:
+# netbox-scheme: https
+# netbox-auth: token      # or forward: pass on the caller's NetBox session (see README)
+# netbox-token:           # or env NETBOX_TOKEN; not with netbox-auth forward
+# netbox-public-url:      # default netbox-scheme://netbox-host
+# base-path: /loa
 
 listen-addr: 0.0.0.0:8080
 

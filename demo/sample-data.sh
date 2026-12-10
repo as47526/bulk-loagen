@@ -52,7 +52,9 @@ echo -e "Creating front port templates"
 for i in $(seq 1 2 23); do
   i2=$(printf "%02d" $(("$i" + 1)))
   i=$(printf "%02d" "$i")
-  netbox -X POST -d '{"device_type":'"$device_type_id"',"type":"lc-pc","name":"Fiber '"$i"'/'"$i2"'","rear_port":{"name":"Fiber '"$i"'/'"$i2"'"}}' "$NETBOX_API/api/dcim/front-port-templates/"
+  # NetBox 4.5+ maps front to rear ports with a list of positions
+  rear_id=$(netbox -X GET "$NETBOX_API/api/dcim/rear-port-templates/?device_type_id=$device_type_id&name=Fiber%20$i/$i2" | jq -r '.results[0].id')
+  netbox -X POST -d '{"device_type":'"$device_type_id"',"type":"lc-pc","name":"Fiber '"$i"'/'"$i2"'","rear_ports":[{"position":1,"rear_port":'"$rear_id"',"rear_port_position":1}]}' "$NETBOX_API/api/dcim/front-port-templates/"
 done
 
 echo "Creating device"
@@ -63,13 +65,13 @@ device_id=$(netbox -X GET "$NETBOX_API/api/dcim/devices/?site=dc01&role=patchpan
 echo "Device id: $device_id"
 
 echo "Creating custom link on rear ports"
-netbox -X POST -d '{"name":"LOA","content_types":["dcim.rearport"],"link_text":"LOA","link_url":"'"$BULK_LOAGEN_API"'/devices/{{object.device.id}}?rear_port={{object.id}}","new_window":true}' "$NETBOX_API/api/extras/custom-links/"
+netbox -X POST -d '{"name":"LOA","object_types":["dcim.rearport"],"link_text":"LOA","link_url":"'"$BULK_LOAGEN_API"'/devices/{{object.device.id}}?rear_port={{object.id}}","new_window":true}' "$NETBOX_API/api/extras/custom-links/"
 
 echo "Showing custom link in rear port table"
 netbox -o /dev/null -X PATCH -d '{"tables":{"DeviceRearPortTable":{"columns":["name","label","type","positions","description","cable","link_peer","cl_LOA"],"ordering":["name"]}}}' "$NETBOX_API/api/users/config/"
 
 echo "Creating custom link on devices"
-netbox -X POST -d '{"name":"LOA from Patchpanel","content_types":["dcim.device"],"link_text":"LOA","link_url":"'"$BULK_LOAGEN_API"'/devices/{{object.id}}","new_window":true}' "$NETBOX_API/api/extras/custom-links/"
+netbox -X POST -d '{"name":"LOA from Patchpanel","object_types":["dcim.device"],"link_text":"LOA","link_url":"'"$BULK_LOAGEN_API"'/devices/{{object.id}}","new_window":true}' "$NETBOX_API/api/extras/custom-links/"
 
 echo "Showing custom link in device table"
 netbox -o /dev/null -X PATCH -d '{"tables":{"DeviceTable":{"columns":["name","status","tenant","site","location","rack","role","manufacturer","device_type","primary_ip","cl_LOA from Patchpanel"],"ordering":["name"]}}}' "$NETBOX_API/api/users/config/"

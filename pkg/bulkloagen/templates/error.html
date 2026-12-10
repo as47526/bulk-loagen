@@ -1,0 +1,7 @@
+{{ template "head" . }}
+  <p class="notice error">{{ .Message }}</p>
+  {{- with .LoginURL }}
+  <p><a href="{{ . }}">Log in to NetBox</a></p>
+  {{- end }}
+  <p><a href="{{ .BasePath }}/">Start page</a></p>
+{{ template "foot" . }}

@@ -1,4 +1,4 @@
-FROM golang:1.20-alpine AS builder
+FROM golang:1.26-alpine AS builder
 
 WORKDIR /app
 
@@ -6,10 +6,12 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
-RUN go build -o /app/bin/bulk-loagen .
+ARG VERSION=dev
+RUN CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags "-s -w -X main.version=${VERSION}" -o /app/bin/bulk-loagen .
 
-FROM alpine
+FROM gcr.io/distroless/static-debian12:nonroot
 
-COPY --from=builder /app/bin/bulk-loagen /
+COPY --from=builder /app/bin/bulk-loagen /bulk-loagen
 
+EXPOSE 8080
 ENTRYPOINT ["/bulk-loagen"]
